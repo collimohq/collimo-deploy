@@ -183,7 +183,7 @@ slot, separated by commas with no spaces, when they share that login:
 | `nut` | Every NUT server. Each one's UPSes are all read. |
 | `redfish` | Every BMC with the same account. |
 | `amt` | Every Intel AMT machine with the same account. |
-| `pbs`, `vmware`, `xcpng`, `veeam`, `hycu`, `synology`, `qnap`, `truenas`, `phpipam`, `netbox` | One system. A second one takes a second slot, even with the same user. |
+| `pbs`, `vmware`, `xcpng`, `nutanix`, `veeam`, `hycu`, `synology`, `qnap`, `truenas`, `phpipam`, `netbox` | One system. A second one takes a second slot, even with the same user. |
 
 A comma list takes up to 64 addresses.
 
@@ -258,6 +258,26 @@ Alerts: a host not running (`host_offline`), a storage repository at 90% or
 alarm stays listed after its cause clears, so older ones are history), and
 the slot's own token expiring within a fortnight (`xcpng_token`). Every Xen
 Orchestra token expires.
+
+#### Nutanix, through Prism Element (preview)
+
+Any AOS cluster, Community Edition included; Prism Central is not needed.
+Written from Nutanix's published API and not yet read from a real cluster.
+In Prism Element, **⚙ → Local User Management → New User**: add `collimo`
+with no role ticked, which makes it a Viewer.
+
+```
+SOURCE_1=nutanix https://10.0.30.10:9440 name=ntnx-lab user=collimo
+SOURCE_1_SECRET=<its password>
+```
+
+Use the cluster's virtual IP on port 9440. What it reads, over v2.0 and v1
+of the Prism Element API: the cluster's AOS version, hypervisor and storage
+pool; every host's state, maintenance mode, CPU, memory and uptime; every
+storage container's use; every disk's tier and whether it is online; VM
+power states, and CPU and memory for the busiest fifteen. The controller VMs
+are left out. Alerts are Prism's own: each critical or warning alert nobody
+has acknowledged becomes `nutanix_alert`.
 
 #### Proxmox VE, with Ceph
 
